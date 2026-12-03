@@ -3,167 +3,264 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04140f">
   <title>ระบบบันทึกปริมาณขยะ · Green Champion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="config.js"></script>
 </head>
 <body>
-  <header class="hero">
-    <svg class="hero-leaves" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 160 C 200 120, 400 200, 600 150 S 1000 110, 1200 160 L1200 220 L0 220 Z" fill="rgba(255,255,255,.07)"/>
-      <path d="M0 190 C 250 160, 450 220, 700 185 S 1050 160, 1200 190 L1200 220 L0 220 Z" fill="rgba(255,255,255,.09)"/>
-    </svg>
-    <div class="hero-inner">
+  <!-- ======================================================= LOGIN -->
+  <div id="loginScreen" class="auth" hidden>
+    <section class="auth-side">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#bef264"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
-            <path d="M32 54 C 14 50, 8 30, 18 14 C 28 20, 46 18, 52 8 C 58 30, 50 50, 32 54 Z" fill="url(#lg)"/>
-            <path d="M32 54 C 30 42, 31 30, 40 20" stroke="#10b981" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          </svg>
+          <svg viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a3e635"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient></defs><path d="M32 54 C 14 50, 8 30, 18 14 C 28 20, 46 18, 52 8 C 58 30, 50 50, 32 54 Z" fill="url(#lg1)"/><path d="M32 54 C 30 42, 31 30, 40 20" stroke="#04140f" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
         </div>
         <div>
-          <p class="eyebrow" id="projName">Green Champion · กลุ่ม Waste Management</p>
-          <h1>ระบบบันทึกปริมาณขยะ <span id="orgName">สภากาชาดไทย</span></h1>
-          <p class="sub">รวบรวมข้อมูลขยะของทุกสำนักงานไว้ที่ศูนย์กลาง · ติดตามรายเดือน · เปรียบเทียบรายปี</p>
+          <p class="eyebrow">Green Champion · Waste Management</p>
+          <h1 class="auth-title">ระบบบันทึก<br>ปริมาณขยะ <span class="hl org-name">สภากาชาดไทย</span></h1>
         </div>
       </div>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="dash">🌳 ภาพรวม</button>
-      <button class="tab" data-tab="entry">✍️ กรอกข้อมูล</button>
-      <button class="tab" data-tab="status">📋 สถานะการส่ง</button>
-      <button class="tab" data-tab="raw">🗂️ ข้อมูลทั้งหมด</button>
-    </nav>
-  </header>
+      <p class="auth-sub">รวบรวมข้อมูลขยะของทุกสำนักงานไว้ที่ศูนย์กลาง ติดตามรายเดือน เปรียบเทียบรายปี และร่วมกันลดขยะสู่องค์กรสีเขียว</p>
 
-  <div id="demoBanner" class="demo-banner" hidden>
-    🌱 <b>โหมดตัวอย่าง</b> — ข้อมูลจำลอง ไม่บันทึกลงฐานข้อมูลจริง · ทดลอง PIN: <b>สนง.เทคโนโลยี</b> = <code>1234</code>
+      <div class="live">
+        <div class="live-head"><span class="pulse"></span>ปริมาณขยะล่าสุด · <b id="liveLabel">กำลังโหลด…</b></div>
+        <div class="live-total"><b id="liveTotal">–</b> <small>ตัน</small><span id="liveDelta"></span></div>
+        <div id="liveTypes" class="live-types"></div>
+        <p class="live-foot" id="liveFoot"></p>
+      </div>
+    </section>
+
+    <section class="auth-main">
+      <form id="loginForm" class="auth-card" autocomplete="off">
+        <div class="lock">🔐</div>
+        <h2>เข้าสู่ระบบ</h2>
+        <p class="muted">เลือกหน่วยงานของคุณ แล้วใส่ PIN ที่ได้รับจากผู้ดูแลระบบ</p>
+        <label>หน่วยงาน / สำนักงาน
+          <select id="lOffice" required></select>
+        </label>
+        <label>PIN
+          <span class="pin-field">
+            <input id="lPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" autocomplete="off">
+            <button type="button" class="eye" id="lEye" title="แสดง/ซ่อน PIN" aria-label="แสดงหรือซ่อน PIN">👁</button>
+          </span>
+        </label>
+        <button type="submit" class="btn primary block" id="btnLogin">เข้าสู่ระบบ <span aria-hidden="true">→</span></button>
+        <p class="muted small center">ลืม PIN? ติดต่อผู้ดูแลระบบ Green Champion</p>
+        <p class="demo-note" id="demoNote" hidden>🌱 โหมดตัวอย่าง · ทดลอง: <b>สนง.เทคโนโลยี</b> PIN <code>1234</code> · <b>ผู้ดูแลระบบ</b> PIN <code>0000</code></p>
+      </form>
+    </section>
   </div>
 
-  <main>
-    <!-- ================= DASHBOARD ================= -->
-    <section id="tab-dash" class="panel active">
-      <div class="filters card">
-        <label>ปี (พ.ศ.)<select id="fYear"></select></label>
-        <label>เดือน<select id="fMonth"></select></label>
-        <label>หน่วยงาน<select id="fOffice"></select></label>
-        <label>ประเภทขยะ<select id="fType"></select></label>
-        <div class="filter-actions">
-          <button class="btn ghost" id="btnRefresh" title="โหลดข้อมูลล่าสุด">⟳ รีเฟรช</button>
-          <button class="btn primary" id="btnExcel">⬇ ดาวน์โหลด Excel</button>
-        </div>
-      </div>
-
-      <p class="period-label" id="periodLabel"></p>
-
-      <div class="kpis" id="kpis"></div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h3>ปริมาณขยะรายเดือน</h3><span class="hint" id="hMonthly"></span></div>
-          <div class="chart-box"><canvas id="chMonthly"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>สัดส่วนตามประเภทขยะ</h3><span class="hint" id="hShare"></span></div>
-          <div class="chart-box"><canvas id="chShare"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3>เปรียบเทียบรายปี</h3>
-          <span class="hint">ปริมาณรวมแต่ละเดือน แยกตามปี (ตามตัวกรองหน่วยงาน/ประเภท)</span>
-        </div>
-        <div class="year-chips" id="yearChips"></div>
-        <div class="chart-box"><canvas id="chYears"></canvas></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3>เปรียบเทียบหน่วยงาน</h3>
-          <div class="seg" id="segOffice">
-            <button class="on" data-mode="kg">กิโลกรัม</button>
-            <button data-mode="pct">สัดส่วน %</button>
+  <!-- ======================================================= APP -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand small">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a3e635"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient></defs><path d="M32 54 C 14 50, 8 30, 18 14 C 28 20, 46 18, 52 8 C 58 30, 50 50, 32 54 Z" fill="url(#lg2)"/><path d="M32 54 C 30 42, 31 30, 40 20" stroke="#04140f" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="t1">ระบบบันทึกปริมาณขยะ</div>
+            <div class="t2"><span class="org-name">สภากาชาดไทย</span> · Green Champion</div>
           </div>
         </div>
-        <div class="chart-box tall" id="officeBox"><canvas id="chOffice"></canvas></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h3 id="pivotTitle">ตารางสรุป</h3><span class="hint">หน่วย: กิโลกรัม</span></div>
-        <div class="table-wrap"><table class="tbl" id="pivot"></table></div>
-      </div>
-    </section>
-
-    <!-- ================= ENTRY ================= -->
-    <section id="tab-entry" class="panel">
-      <form id="entryForm" class="card entry" autocomplete="off">
-        <div class="card-head"><h3>บันทึกปริมาณขยะประจำเดือน</h3><span class="hint">หน่วย: กิโลกรัม (กก.)</span></div>
-        <div class="row-3">
-          <label>หน่วยงาน / สำนักงาน<select id="eOffice" required></select></label>
-          <label>ปี (พ.ศ.)<select id="eYear" required></select></label>
-          <label>เดือน<select id="eMonth" required></select></label>
+        <div class="user">
+          <span class="user-chip"><span class="avatar" id="uAvatar">🏢</span><span><small id="uRole">หน่วยงาน</small><b id="uName"></b></span></span>
+          <button class="btn ghost sm" id="btnLogout" title="ออกจากระบบ">ออกจากระบบ</button>
         </div>
-        <div id="existNote" class="note" hidden></div>
-        <div class="waste-inputs" id="wasteInputs"></div>
-        <div class="total-line">รวมทั้งหมด <b id="eTotal">0</b> กก.</div>
-        <div class="row-3">
-          <label>ผู้บันทึก<input id="eBy" maxlength="100" placeholder="ชื่อ-สกุล"></label>
-          <label id="pinWrap" hidden>PIN ของหน่วยงาน<input id="ePin" type="password" inputmode="numeric" maxlength="20"></label>
-          <label class="span-2">หมายเหตุ<input id="eNote" maxlength="500" placeholder="(ถ้ามี)"></label>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn ghost" id="btnClear">ล้างค่า</button>
-          <button type="submit" class="btn primary" id="btnSave">💾 บันทึกข้อมูล</button>
-        </div>
-        <p class="hint small">• ช่องที่เว้นว่าง = ไม่มีข้อมูล / ไม่ได้ชั่ง &nbsp;• ใส่ 0 ถ้าไม่มีขยะประเภทนั้น &nbsp;• บันทึกซ้ำเดือนเดิมจะเขียนทับข้อมูลเดิม</p>
-      </form>
-
-      <div class="card">
-        <div class="card-head"><h3>ข้อมูลย้อนหลังของหน่วยงาน</h3><span class="hint" id="histHint"></span></div>
-        <div class="table-wrap"><table class="tbl" id="history"></table></div>
       </div>
-    </section>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="dash">🌳 ภาพรวม</button>
+        <button class="tab" data-tab="entry">✍️ กรอกข้อมูล</button>
+        <button class="tab" data-tab="rank">🏆 อันดับ</button>
+        <button class="tab admin-only" data-tab="status">📋 สถานะการส่ง</button>
+        <button class="tab" data-tab="raw">🗂️ ข้อมูลทั้งหมด</button>
+        <button class="tab" data-tab="settings">⚙️ ตั้งค่า</button>
+      </nav>
+    </header>
 
-    <!-- ================= STATUS ================= -->
-    <section id="tab-status" class="panel">
-      <div class="card">
-        <div class="card-head">
-          <h3>สถานะการส่งข้อมูลรายเดือน</h3>
-          <label class="inline">ปี <select id="sYear"></select></label>
-        </div>
-        <p class="legend"><span class="dot full"></span>ครบทุกประเภท <span class="dot part"></span>ส่งบางประเภท <span class="dot none"></span>ยังไม่ส่ง</p>
-        <div class="table-wrap"><table class="tbl status" id="statusTbl"></table></div>
-      </div>
-    </section>
+    <div id="demoBanner" class="demo-banner" hidden>🌱 <b>โหมดตัวอย่าง</b> — ข้อมูลจำลอง ไม่บันทึกลงฐานข้อมูลจริง</div>
 
-    <!-- ================= RAW ================= -->
-    <section id="tab-raw" class="panel">
-      <div class="card">
-        <div class="card-head">
-          <h3>ข้อมูลทั้งหมด</h3>
-          <div class="raw-tools">
-            <input id="rSearch" placeholder="🔎 ค้นหา หน่วยงาน / ประเภท / ผู้บันทึก">
-            <select id="rYear"></select>
-            <button class="btn primary" id="btnRawExcel">⬇ Excel</button>
+    <main>
+      <!-- ================= DASHBOARD ================= -->
+      <section id="tab-dash" class="panel active">
+        <div class="filters card">
+          <label>ปี (พ.ศ.)<select id="fYear"></select></label>
+          <label>เดือน<select id="fMonth"></select></label>
+          <label>หน่วยงาน<select id="fOffice"></select></label>
+          <label>ประเภทขยะ<select id="fType"></select></label>
+          <div class="filter-actions">
+            <button class="btn ghost" id="btnRefresh" title="โหลดข้อมูลล่าสุด">⟳ รีเฟรช</button>
+            <button class="btn primary" id="btnExcel">⬇ ดาวน์โหลด Excel</button>
           </div>
         </div>
-        <div class="table-wrap max"><table class="tbl" id="rawTbl"></table></div>
-        <p class="hint small" id="rawCount"></p>
-      </div>
-    </section>
-  </main>
 
-  <footer>
-    🌿 ลดขยะ คัดแยก รีไซเคิล — ร่วมกันสร้างองค์กรสีเขียว · <span id="footOrg">สภากาชาดไทย</span>
-  </footer>
+        <p class="period-label" id="periodLabel"></p>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>🎯 เป้าหมายลดขยะ</h3><span class="hint" id="hTarget"></span></div>
+            <div id="targets" class="targets"></div>
+          </div>
+          <div class="card carbon-card">
+            <div class="card-head"><h3>🌏 คาร์บอนเทียบเท่า</h3><span class="hint" id="hCarbon"></span></div>
+            <div id="carbon"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>ปริมาณขยะรายเดือน</h3><span class="hint" id="hMonthly"></span></div>
+            <div class="chart-box"><canvas id="chMonthly"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>สัดส่วนตามประเภทขยะ</h3><span class="hint" id="hShare"></span></div>
+            <div class="chart-box"><canvas id="chShare"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>เปรียบเทียบรายปี</h3>
+            <span class="hint">ปริมาณรวมแต่ละเดือน แยกตามปี (ตามตัวกรองหน่วยงาน/ประเภท)</span>
+          </div>
+          <div class="year-chips" id="yearChips"></div>
+          <div class="chart-box"><canvas id="chYears"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>เปรียบเทียบหน่วยงาน</h3>
+            <div class="seg" id="segOffice">
+              <button class="on" data-mode="kg">กิโลกรัม</button>
+              <button data-mode="pct">สัดส่วน %</button>
+            </div>
+          </div>
+          <div class="chart-box tall" id="officeBox"><canvas id="chOffice"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3 id="pivotTitle">ตารางสรุป</h3><span class="hint">หน่วย: กิโลกรัม</span></div>
+          <div class="table-wrap"><table class="tbl" id="pivot"></table></div>
+        </div>
+      </section>
+
+      <!-- ================= ENTRY ================= -->
+      <section id="tab-entry" class="panel">
+        <form id="entryForm" class="card entry" autocomplete="off">
+          <div class="card-head"><h3>บันทึกปริมาณขยะประจำเดือน</h3><span class="hint">หน่วย: กิโลกรัม (กก.)</span></div>
+          <div class="row-3">
+            <label>หน่วยงาน / สำนักงาน<select id="eOffice" required></select></label>
+            <label>ปี (พ.ศ.)<select id="eYear" required></select></label>
+            <label>เดือน<select id="eMonth" required></select></label>
+          </div>
+          <div id="existNote" class="note" hidden></div>
+          <div class="waste-inputs" id="wasteInputs"></div>
+          <div class="total-line">รวมทั้งหมด <b id="eTotal">0</b> กก.</div>
+          <div class="row-3">
+            <label>ผู้บันทึก<input id="eBy" maxlength="100" placeholder="ชื่อ-สกุล"></label>
+            <label class="span-2">หมายเหตุ<input id="eNote" maxlength="500" placeholder="(ถ้ามี)"></label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn ghost" id="btnClear">ล้างค่า</button>
+            <button type="submit" class="btn primary" id="btnSave">💾 บันทึกข้อมูล</button>
+          </div>
+          <p class="hint small">• ช่องที่เว้นว่าง = ไม่มีข้อมูล / ไม่ได้ชั่ง &nbsp;• ใส่ 0 ถ้าไม่มีขยะประเภทนั้น &nbsp;• บันทึกซ้ำเดือนเดิมจะเขียนทับข้อมูลเดิม</p>
+        </form>
+
+        <div class="card">
+          <div class="card-head"><h3>ข้อมูลย้อนหลังของหน่วยงาน</h3><span class="hint" id="histHint"></span></div>
+          <div class="table-wrap"><table class="tbl" id="history"></table></div>
+        </div>
+      </section>
+
+      <!-- ================= RANK ================= -->
+      <section id="tab-rank" class="panel">
+        <div class="filters card">
+          <label>ปี (พ.ศ.)<select id="kYear"></select></label>
+          <p class="hint grow">จัดอันดับด้วยค่าร้อยละ เพื่อให้หน่วยงานขนาดเล็กและใหญ่เทียบกันได้อย่างเป็นธรรม</p>
+        </div>
+        <div class="rank-grid">
+          <div class="card rank-card">
+            <div class="card-head"><h3>♻️ อัตรารีไซเคิลสูงสุด</h3></div>
+            <p class="hint">ขยะรีไซเคิล ÷ ขยะทั้งหมดของหน่วยงาน</p>
+            <ol class="rank" id="rankRecycle"></ol>
+          </div>
+          <div class="card rank-card">
+            <div class="card-head"><h3>📉 ลดขยะได้มากที่สุด</h3></div>
+            <p class="hint" id="rankReduceHint">เทียบช่วงเดือนเดียวกันของปีก่อน</p>
+            <ol class="rank" id="rankReduce"></ol>
+          </div>
+          <div class="card rank-card">
+            <div class="card-head"><h3>⏱️ ส่งข้อมูลครบถ้วน</h3></div>
+            <p class="hint">จำนวนเดือนที่ส่งครบทุกประเภท</p>
+            <ol class="rank" id="rankSubmit"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STATUS (admin) ================= -->
+      <section id="tab-status" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>สถานะการส่งข้อมูลรายเดือน</h3>
+            <label class="inline">ปี <select id="sYear"></select></label>
+          </div>
+          <p class="legend"><span class="dot full"></span>ครบทุกประเภท <span class="dot part"></span>ส่งบางประเภท <span class="dot none"></span>ยังไม่ส่ง</p>
+          <div class="table-wrap"><table class="tbl status" id="statusTbl"></table></div>
+        </div>
+      </section>
+
+      <!-- ================= RAW ================= -->
+      <section id="tab-raw" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>ข้อมูลทั้งหมด</h3>
+            <div class="raw-tools">
+              <input id="rSearch" placeholder="🔎 ค้นหา หน่วยงาน / ประเภท / ผู้บันทึก">
+              <select id="rYear"></select>
+              <button class="btn primary" id="btnRawExcel">⬇ Excel</button>
+            </div>
+          </div>
+          <div class="table-wrap max"><table class="tbl" id="rawTbl"></table></div>
+          <p class="hint small" id="rawCount"></p>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section id="tab-settings" class="panel">
+        <div class="grid-2 even">
+          <form class="card" id="pinForm" autocomplete="off">
+            <div class="card-head"><h3>🔑 เปลี่ยน PIN</h3><span class="hint" id="pinFor"></span></div>
+            <div class="stack">
+              <label>PIN เดิม<input id="pOld" type="password" inputmode="numeric" maxlength="8"></label>
+              <label>PIN ใหม่ (ตัวเลข 4–8 หลัก)<input id="pNew" type="password" inputmode="numeric" maxlength="8"></label>
+              <label>ยืนยัน PIN ใหม่<input id="pNew2" type="password" inputmode="numeric" maxlength="8"></label>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn primary" id="btnPin">บันทึก PIN ใหม่</button></div>
+            <p class="hint small">หลีกเลี่ยง PIN ที่เดาง่าย เช่น 1234, 000000 หรือวันเกิด · เปลี่ยนแล้วให้แจ้งผู้กรอกข้อมูลในหน่วยงาน</p>
+          </form>
+
+          <form class="card admin-only" id="targetForm" autocomplete="off">
+            <div class="card-head"><h3>🎯 เป้าหมาย &amp; ค่าคาร์บอน</h3><span class="badge">ผู้ดูแลระบบ</span></div>
+            <div id="settingInputs" class="setting-grid"></div>
+            <div class="form-actions"><button type="submit" class="btn primary" id="btnTargets">บันทึกการตั้งค่า</button></div>
+            <p class="hint small">ค่าคาร์บอน (kgCO2e/กก.) เป็นค่าประมาณเริ่มต้น ควรปรับให้ตรงกับค่าอ้างอิงที่องค์กรใช้ เช่น ค่าสัมประสิทธิ์จาก อบก. (TGO)</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>🌿 ลดขยะ คัดแยก รีไซเคิล — ร่วมกันสร้างองค์กรสีเขียว · <span class="org-name">สภากาชาดไทย</span></footer>
+  </div>
 
   <div id="loading" class="loading" hidden><div class="sprout">🌱</div><p>กำลังโหลดข้อมูล…</p></div>
   <div id="toast" class="toast" hidden></div>
