@@ -4,20 +4,22 @@
 
   const CFG = window.WASTE_CONFIG || {};
   const API = (CFG.API_URL || '').trim();
-  const DEMO = !API;
+  // เปิดโหมดตัวอย่างได้ด้วย ?demo=1 (ไว้ฝึกใช้งาน ไม่เขียนข้อมูลจริง)
+  const DEMO = !API || new URLSearchParams(location.search).has('demo');
 
   const MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   const MS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
-  // สีตามระบบถังขยะ 4 สี (โทนธรรมชาติ)
+  // สีตามระบบถังขยะ 4 สี (โทนสดใส)
   const TYPE_STYLE = {
-    'ขยะทั่วไป': { c: '#4a7fa8', icon: '🗑️' },
-    'ขยะเปียก': { c: '#6f9a3e', icon: '🍂' },
-    'ขยะรีไซเคิล รวม': { c: '#d19a2e', icon: '♻️' },
-    'ขยะติดเชื้อ': { c: '#c2553f', icon: '☣️' }
+    'ขยะทั่วไป': { c: '#3b82f6', icon: '🗑️' },
+    'ขยะเปียก': { c: '#22c55e', icon: '🍃' },
+    'ขยะรีไซเคิล รวม': { c: '#f59e0b', icon: '♻️' },
+    'ขยะติดเชื้อ': { c: '#ef4444', icon: '☣️' }
   };
-  const EXTRA = ['#8c6d4f', '#5b8c85', '#a1887f', '#7e6bb0', '#b07a4f'];
-  const YEAR_COLORS = ['#2f5d3a', '#d19a2e', '#4a7fa8', '#c2553f', '#8c6d4f', '#7a9a5b'];
+  const EXTRA = ['#8b5cf6', '#14b8a6', '#ec4899', '#0ea5e9', '#a3a3a3'];
+  const YEAR_COLORS = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6'];
+  const DEMO_PINS = { 'สนง.เทคโนโลยี': '1234' }; // ใช้เฉพาะโหมดตัวอย่าง
 
   const state = { offices: [], types: [], rows: [], charts: {}, officeMode: 'kg' };
 
@@ -61,6 +63,7 @@
 
   async function submit(payload) {
     if (DEMO) {
+      if (DEMO_PINS[payload.office] && payload.pin !== DEMO_PINS[payload.office]) return { ok: false, error: 'PIN ไม่ถูกต้อง' };
       Object.entries(payload.values).forEach(([t, v]) => {
         const kg = v === '' ? null : Number(v);
         const r = state.rows.find((x) => x.y === payload.year && x.m === payload.month && x.office === payload.office && x.type === t);
@@ -178,13 +181,13 @@
 
     let html = `
       <div class="kpi hero-kpi">
-        <div class="lbl">🌍 ปริมาณขยะรวม</div>
+        <div class="lbl"><span class="ic">🌍</span> ปริมาณขยะรวม</div>
         <div class="val">${fmt(all / 1000, 2)} <small>ตัน</small></div>
         <div class="meta">${fmt(all)} กก. · ${deltaHtml(all, prevAll)}</div>
         <div class="meta">${prev.label} · ${offCount} หน่วยงานที่มีข้อมูล</div>
       </div>
-      <div class="kpi" style="--c:#7a9a5b">
-        <div class="lbl">🌱 อัตราการรีไซเคิล</div>
+      <div class="kpi" style="--c:#84cc16">
+        <div class="lbl"><span class="ic">🌱</span> อัตราการรีไซเคิล</div>
         <div class="val">${all ? fmt(rec / all * 100, 1) : '–'} <small>%</small></div>
         <div class="meta">ขยะรีไซเคิล ÷ ขยะทั้งหมด</div>
         <div class="bar"><i style="width:${all ? Math.min(100, rec / all * 100) : 0}%"></i></div>
@@ -193,7 +196,7 @@
       const v = byType.get(t) || 0;
       html += `
       <div class="kpi clickable ${f.T === t ? 'sel' : ''}" style="--c:${typeColor(t)}" data-type="${esc(t)}" title="คลิกเพื่อกรองประเภทนี้">
-        <div class="lbl">${typeIcon(t)} ${esc(t)}</div>
+        <div class="lbl"><span class="ic">${typeIcon(t)}</span> ${esc(t)}</div>
         <div class="val">${fmt(v / 1000, 2)} <small>ตัน</small></div>
         <div class="meta">${all ? fmt(v / all * 100, 1) : 0}% · ${deltaHtml(v, prevByType.get(t) || 0)}</div>
         <div class="bar"><i style="width:${all ? v / all * 100 : 0}%"></i></div>
@@ -618,15 +621,20 @@
         });
       }
     });
-    return { offices: offices.map((name) => ({ name, pin: false })), types, rows };
+    return { offices: offices.map((name) => ({ name, pin: !!DEMO_PINS[name] })), types, rows };
   }
 
   /* ===================================================== start */
-  Chart.defaults.font.family = "'Sarabun', sans-serif";
+  Chart.defaults.font.family = "'IBM Plex Sans Thai', 'Prompt', sans-serif";
   Chart.defaults.font.size = 13;
-  Chart.defaults.color = '#5b6455';
-  Chart.defaults.borderColor = '#ece6d4';
+  Chart.defaults.color = '#64807a';
+  Chart.defaults.borderColor = '#eaf3ee';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.padding = 16;
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15,46,36,.92)';
+  Chart.defaults.plugins.tooltip.padding = 12;
+  Chart.defaults.plugins.tooltip.cornerRadius = 12;
+  Chart.defaults.elements.bar.borderRadius = 8;
 
   bind();
   loadAll();
